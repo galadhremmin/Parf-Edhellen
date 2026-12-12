@@ -1,6 +1,5 @@
 const path = require('path');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const cleanWebpack = require('clean-webpack-plugin');
 const WebpackNotifierPlugin = require('webpack-notifier');
 const CircularDependencyPlugin = require('circular-dependency-plugin');
 const { readdirSync, statSync } = require('fs');
@@ -36,6 +35,7 @@ const clientConfig = {
   target: 'web',
   output: {
     path: outputPath,
+    clean: true,
     publicPath: `${publicPath}/`,
     filename: '[name].js',
     chunkFilename: '[name].[contenthash].js',
@@ -192,7 +192,6 @@ const clientConfig = {
     ],
   },
   plugins: [
-    new cleanWebpack.CleanWebpackPlugin(),
     new MiniCssExtractPlugin({
       // Options similar to the same options in webpackOptions.output
       // both options are optional
@@ -222,6 +221,7 @@ const serverConfig = {
   target: 'node',
   output: {
     path: `${outputPath}-server`,
+    clean: true,
     publicPath: `${publicPath}-server/`,
   },
   devtool: isProduction ? false : 'eval-source-map',
@@ -309,7 +309,6 @@ const serverConfig = {
     ],
   },
   plugins: [
-    new cleanWebpack.CleanWebpackPlugin(),
     new MiniCssExtractPlugin({
       // Options similar to the same options in webpackOptions.output
       // both options are optional
