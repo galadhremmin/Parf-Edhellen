@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy the latest Parf Edhellen release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ed-deploy
+# A deploy runs composer and migrations; give it room, but not forever.
+TimeoutStartSec=30min
