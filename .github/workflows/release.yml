@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   release:
-    if: github.event.pull_request.merged == true
+    # Other changes to this branch, like this workflow itself, are not releases.
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'Release v')
     runs-on: ubuntu-latest
     defaults:
       run:
