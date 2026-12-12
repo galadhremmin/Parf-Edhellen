@@ -1,0 +1,101 @@
+# Builds the production assets when a release PR is merged into the production branch and
+# publishes them as a GitHub release. The server polls for new releases and deploys them itself
+# (see deploy/README.md), so nothing here holds credentials for the server.
+#
+# This file lives on the production branch only: master is the general code that anyone may deploy.
+name: Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [parf-edhellen-prod-v2]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Other changes to this branch, like this workflow itself, are not releases.
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'Release v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - name: Read the version
+        id: version
+        working-directory: .
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # merge-prod.sh writes this title, and it is the only place the version is recorded.
+          version=$(sed -nE 's/^Release v([A-Za-z0-9._-]+) to production$/\1/p' <<<"$PR_TITLE")
+          if ! [[ "$version" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::No usable version. The PR title must read 'Release vNNN to production'."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Refuse a version that is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::v$VERSION is already released. Bump ED_VERSION and open a new release PR."
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: curl, gd, intl, mbstring, mysql, xml, zip
+          tools: composer
+
+      - run: composer install --no-interaction --no-progress
+      - run: ./vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - run: npm ci
+
+      # Lints, runs the Jest suite and builds. webpack reads these from the environment when .env is absent.
+      - run: npm run production
+        env:
+          ED_VERSION: ${{ steps.version.outputs.version }}
+          SSR_ENABLED: 'false'
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          COMMIT=$(git rev-parse HEAD)
+          mkdir -p ../dist
+          tar -C public -czf "../dist/assets-v$VERSION.tar.gz" "v$VERSION"
+          (cd ../dist && sha256sum "assets-v$VERSION.tar.gz" > "assets-v$VERSION.tar.gz.sha256")
+          printf 'version=%s\ncommit=%s\n' "$VERSION" "$COMMIT" > ../dist/release.txt
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          COMMIT=$(git rev-parse HEAD)
+          gh release create "v$VERSION" \
+            --target "$COMMIT" \
+            --title "v$VERSION" \
+            --notes "Production assets for v$VERSION, built from $COMMIT." \
+            --latest \
+            ../dist/*
