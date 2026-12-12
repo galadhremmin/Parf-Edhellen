@@ -7,7 +7,7 @@
  * @param base64url - The base64url string to decode
  * @returns A Uint8Array containing the decoded binary data
  */
-export const base64urlToArrayBuffer = (base64url: string): Uint8Array => {
+export const base64urlToArrayBuffer = (base64url: string): Uint8Array<ArrayBuffer> => {
     // Convert base64url to standard base64
     let base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
     
