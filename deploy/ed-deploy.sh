@@ -62,7 +62,11 @@ fi
 # it again every minute would only make that worse. Fix it by hand, then see README.md to retry.
 echo "$VERSION" > "${STATE_DIR}/last-attempted"
 
+# patch-on-nginx.sh pulls itself, and bash would go on running the old copy. Running the copy from
+# the release means a fix to the script applies to the very deploy that ships it.
+sudo -u www-data git -C "$WWW" show "${COMMIT}:patch-on-nginx.sh" > "${WORK}/patch-on-nginx.sh"
+
 cd "$WWW"
-./patch-on-nginx.sh --version="$VERSION" "${WORK}/v${VERSION}"
+bash "${WORK}/patch-on-nginx.sh" --version="$VERSION" "${WORK}/v${VERSION}"
 
 echo "Deployed v${VERSION}."

@@ -10,17 +10,21 @@ The server reaches out to GitHub; nothing reaches into the server. GitHub holds 
 
 ## Installing the agent on the server
 
-Run this once, from the `www` checkout on the server, after the commit that adds this directory has been deployed:
+Install it once the first release exists on GitHub; until then there is nothing for it to fetch and every tick fails. The files come straight from the branch on GitHub, so the checkout is not pulled before the deploy that should pull it:
 
 ```bash
-cd ~/www
-sudo install -m 755 deploy/ed-deploy.sh /usr/local/sbin/ed-deploy
-sudo install -m 644 deploy/ed-deploy.service deploy/ed-deploy.timer /etc/systemd/system/
+cd /var/www/Parf-Edhellen
+sudo -u www-data git fetch
+show() { sudo -u www-data git show "origin/parf-edhellen-prod-v2:deploy/$1"; }
+show ed-deploy.sh      | sudo tee /usr/local/sbin/ed-deploy > /dev/null
+show ed-deploy.service | sudo tee /etc/systemd/system/ed-deploy.service > /dev/null
+show ed-deploy.timer   | sudo tee /etc/systemd/system/ed-deploy.timer > /dev/null
+sudo chmod 755 /usr/local/sbin/ed-deploy
 sudo systemctl daemon-reload
 sudo systemctl enable --now ed-deploy.timer
 ```
 
-The agent is copied out of the checkout on purpose: the script that runs as root should not change because a branch did. Repeat the `install` lines if you change it.
+The agent is copied out of the checkout on purpose: the script that runs as root should not change because a branch did. Repeat these lines if you change it.
 
 If the checkout is not `/var/www/Parf-Edhellen` (which `~/www` links to), add `Environment=ED_WWW=/path/to/www` under `[Service]` in the unit file.
 
