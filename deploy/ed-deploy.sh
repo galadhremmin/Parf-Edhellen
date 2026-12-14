@@ -5,7 +5,7 @@ set -euo pipefail
 # Runs as root from ed-deploy.timer; see deploy/README.md.
 
 REPO="galadhremmin/Parf-Edhellen"
-WWW="${ED_WWW:-/home/admin/www}"
+WWW="${ED_WWW:-/var/www/Parf-Edhellen}"
 STATE_DIR="/var/lib/ed-deploy"
 RELEASES="https://github.com/${REPO}/releases"
 

@@ -22,7 +22,7 @@ sudo systemctl enable --now ed-deploy.timer
 
 The agent is copied out of the checkout on purpose: the script that runs as root should not change because a branch did. Repeat the `install` lines if you change it.
 
-If the checkout is not `/home/admin/www`, add `Environment=ED_WWW=/path/to/www` under `[Service]` in the unit file.
+If the checkout is not `/var/www/Parf-Edhellen` (which `~/www` links to), add `Environment=ED_WWW=/path/to/www` under `[Service]` in the unit file.
 
 On its first run the agent takes the `ED_VERSION` in `src/.env` as already deployed, so installing it deploys nothing.
 
