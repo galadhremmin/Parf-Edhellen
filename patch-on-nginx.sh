@@ -62,7 +62,9 @@ sudo -u www-data php artisan optimize:clear
 sudo -u www-data php artisan optimize
 
 # Restarting php-fpm discards the opcache, which would otherwise keep serving the previous code.
-sudo systemctl restart php8.2-fpm
+# The pool must match the PHP that ran composer and the migrations above.
+PHP_VERSION=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
+sudo systemctl restart "php${PHP_VERSION}-fpm"
 sudo systemctl restart parf-edhellen*
 
 cd ..

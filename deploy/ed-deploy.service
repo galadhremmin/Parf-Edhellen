@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy the latest Parf Edhellen release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Keep this unit's name clear of parf-edhellen*: patch-on-nginx.sh restarts every unit matching
+# that, which would kill the deploy that is running it.
+Type=oneshot
+ExecStart=/usr/local/sbin/ed-deploy
+# A deploy runs composer and migrations; give it room, but not forever.
+TimeoutStartSec=30min
