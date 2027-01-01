@@ -8,11 +8,11 @@ use App\Helpers\LinkHelper;
 use App\Http\Controllers\Abstracts\Controller;
 use App\Models\AuditTrail;
 use App\Models\GameWordFinderLanguage;
-use App\Models\LexicalEntry;
 use App\Models\Sentence;
 use App\Repositories\ContributionRepository;
 use App\Repositories\CrosswordRepository;
 use App\Repositories\Interfaces\IAuditTrailRepository;
+use App\Repositories\LexicalEntryRepository;
 use App\Repositories\SentenceRepository;
 use App\Repositories\StatisticsRepository;
 use App\Repositories\TrendingRepository;
@@ -40,9 +40,12 @@ class HomeController extends Controller
 
     protected LinkHelper $_linkHelper;
 
+    protected LexicalEntryRepository $_lexicalEntryRepository;
+
     public function __construct(IAuditTrailRepository $auditTrail, AuditTrailAdapter $auditTrailAdapter, StatisticsRepository $statisticsRepository,
         BookAdapter $bookAdapter, SentenceRepository $sentenceRepository, ContributionRepository $contributionRepository,
-        TrendingRepository $trendingRepository, CrosswordRepository $crosswordRepository, LinkHelper $linkHelper)
+        TrendingRepository $trendingRepository, CrosswordRepository $crosswordRepository, LinkHelper $linkHelper,
+        LexicalEntryRepository $lexicalEntryRepository)
     {
         $this->_auditTrail = $auditTrail;
         $this->_auditTrailAdapter = $auditTrailAdapter;
@@ -53,6 +56,7 @@ class HomeController extends Controller
         $this->_trendingRepository = $trendingRepository;
         $this->_crosswordRepository = $crosswordRepository;
         $this->_linkHelper = $linkHelper;
+        $this->_lexicalEntryRepository = $lexicalEntryRepository;
     }
 
     public function index()
@@ -70,12 +74,9 @@ class HomeController extends Controller
             ];
         });
 
-        // Retrieve a random lexical entry to feature
-        $randomGloss = Cache::remember('ed.home.gloss', DateInterval::createFromDateString('1 day'), function () {
-            $lexicalEntry = LexicalEntry::active()
-                ->inRandomOrder()
-                ->notUncertain()
-                ->first();
+        // The same word of the day that gets tweeted
+        $randomGloss = Cache::remember('ed.home.gloss.'.now()->toDateString(), now()->endOfDay(), function () {
+            $lexicalEntry = $this->_lexicalEntryRepository->getLexicalEntryOfTheDay();
 
             return [
                 'lexicalEntry' => $lexicalEntry === null //

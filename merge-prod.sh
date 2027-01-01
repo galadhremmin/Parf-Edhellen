@@ -34,6 +34,14 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 git checkout "$HEAD"
+
+# The release workflow cannot run these: the PHP tests need the local database.
+(
+  cd "$(dirname "$0")/src"
+  ./vendor/bin/phpstan analyse --memory-limit=2G
+  php artisan test
+)
+
 git push origin "$HEAD"
 git fetch origin "$BASE"
 
@@ -73,5 +81,5 @@ gh pr create \
   --base "$BASE" \
   --head "$HEAD" \
   --title "Release v${ED_VERSION} to production" \
-  --body "$(printf 'Merges `%s` into `%s`.\n\nED_VERSION is `%s`, so the deploy publishes to `public/v%s`:\n\n    ./patch-on-nginx.sh --version=%s <asset-directory>\n\n## Commits\n\n%s\n' \
-    "$HEAD" "$BASE" "$ED_VERSION" "$ED_VERSION" "$ED_VERSION" "$COMMITS")"
+  --body "$(printf 'Merges `%s` into `%s`.\n\nMerging builds the assets for v%s and publishes them as a release, which the server deploys within a minute. Keep the title as it is: the release workflow reads the version from it.\n\n## Commits\n\n%s\n' \
+    "$HEAD" "$BASE" "$ED_VERSION" "$COMMITS")"

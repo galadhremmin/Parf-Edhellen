@@ -38,8 +38,8 @@ function CompletionStage(props: ICompletionStageProps) {
                 </p>
             ) : !isAuthenticated ? (
                 <p className="text-muted">
-                    Complete a crossword every day!{' '}
-                    <a href="/login">Log in</a> to track your daily streak.
+                    Complete a crossword every week!{' '}
+                    <a href="/login">Log in</a> to track your weekly streak.
                 </p>
             ) : null}
 

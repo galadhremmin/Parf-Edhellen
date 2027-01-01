@@ -6,6 +6,6 @@ return [
     'menu.open' => 'Open menu',
 
     'noscript.title' => 'Ai! Lá polin saca i quettar!',
-    'noscript.message' => ':website requires JavaScript to function properly. We use JavaScript to load content relevant to you, and to display the information you request. Please enable JavaScript if you are interested in using this service.',
+    'noscript.message' => 'Most of :website can be read without JavaScript, but searching and the other interactive features need it.',
     'noscript.call-to-action' => 'How do I enable JavaScript? (on google.com)',
 ];

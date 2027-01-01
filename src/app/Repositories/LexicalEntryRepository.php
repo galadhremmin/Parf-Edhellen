@@ -26,6 +26,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -55,16 +56,28 @@ class LexicalEntryRepository
      * Returns a single random, non-deleted, non-rejected lexical entry that has at least one gloss.
      * When $inventedLanguagesOnly is true (the default), the entry is restricted to invented languages.
      */
-    public function getRandomLexicalEntry(bool $inventedLanguagesOnly = true): ?LexicalEntry
+    public function getRandomLexicalEntry(bool $inventedLanguagesOnly = true, bool $certainOnly = false): ?LexicalEntry
     {
         return LexicalEntry::query()
             ->where('is_deleted', 0)
             ->where('is_rejected', 0)
             ->when($inventedLanguagesOnly, fn ($q) => $q->whereHas('language', fn ($q) => $q->where('is_invented', 1)))
+            ->when($certainOnly, fn ($q) => $q->notUncertain())
             ->whereHas('glosses')
             ->with(['word', 'language', 'speech', 'glosses'])
             ->inRandomOrder()
             ->first();
+    }
+
+    /**
+     * The word of the day: one entry, shared by every caller until midnight.
+     */
+    public function getLexicalEntryOfTheDay(): ?LexicalEntry
+    {
+        $id = Cache::remember('ed.word-of-the-day.'.now()->toDateString(), now()->endOfDay(),
+            fn () => $this->getRandomLexicalEntry(certainOnly: true)?->id);
+
+        return $id === null ? null : LexicalEntry::with(['word', 'language', 'speech', 'glosses'])->find($id);
     }
 
     /**

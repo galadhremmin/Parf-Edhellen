@@ -4,7 +4,8 @@
   class="gloss{{ $lexicalEntry->is_canon ? '' : ' contribution' }}">
   <h3 rel="gloss-word" class="gloss-word">
     @if (!$lexicalEntry->is_canon || $lexicalEntry->is_uncertain)
-    <span class="TextIcon TextIcon--asterisk fs-5"></span>
+    <span class="TextIcon TextIcon--asterisk fs-5" aria-hidden="true"></span>
+    <span class="visually-hidden">Neologism/unattested:</span>
     @endif
     <span itemprop="headline" class="{{ $lexicalEntry->is_rejected ? 'rejected' : '' }}">
       {{ $lexicalEntry->word }}
@@ -30,15 +31,8 @@
   <div class="word-comments" rel="trans-comments" itemprop="articleBody">{!! $lexicalEntry->comments !!}</div>
   @endif
 
-  @if (isset($lexicalEntry->lexical_entry_details) && is_array($lexicalEntry->lexical_entry_details))
-  @foreach ($lexicalEntry->lexical_entry_details as $detail)
-  <section class="LexicalEntryDetails details">
-    <header><h4>{{ $detail->category }}</h4></header>
-    <div class="details__body{{ ! empty($detail->type) ? ' '.$detail->type : '' }}">
-      {!! $detail->text !!}
-    </div>
-  </section>
-  @endforeach
+  @if ($single ?? false)
+  @include('book._lexical-entry-details', ['languages' => $entities['languages'] ?? collect()])
   @endif
 
   <footer class="word-footer">
@@ -58,6 +52,10 @@
       Group: <span itemprop="sourceOrganization">{{ $lexicalEntry->lexical_entry_group_name }}</span>.
     @endif
   
+    @if ($status = $lexicalEntry->label ?? $lexicalEntry->lexical_entry_group_label ?? null)
+      Status: {{ $status }}.
+    @endif
+
     Published @date($lexicalEntry->created_at, [ 'itemprop' => 'datePublished' ]) by 
     <a href="{{ $link->author($lexicalEntry->account_id, $lexicalEntry->account_name) }}" itemprop="author" rel="author" title="View profile for {{ $lexicalEntry->account_name }}.">
       <span itemprop="name">{{ $lexicalEntry->account_name }}</span>

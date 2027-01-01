@@ -1,8 +1,9 @@
 @inject('cookie', 'App\Helpers\CookieHelper')
 @inject('storage', 'App\Helpers\StorageHelper')
+@inject('linkHelper', 'App\Helpers\LinkHelper')
 
 <!DOCTYPE html>
-<html lang="{{ config('ed.view_locale') }}" translate="no" prefix="og: http://ogp.me/ns#">
+<html lang="{{ str_replace('_', '-', config('ed.view_locale') ?? 'en') }}" translate="no" prefix="og: http://ogp.me/ns#">
 <head>
   <script>
     (function(){
@@ -24,10 +25,10 @@
   <meta name="description" content="@yield('description', config('ed.description'))">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="canonical" href="@yield('canonical', url()->current())">
+  <link rel="canonical" href="@yield('canonical', $linkHelper->canonical(request()->getPathInfo()))">
   <meta property="og:title" content="@yield('title') - {{ config('ed.title') }}">
   <meta property="og:description" content="@yield('description', config('ed.description'))">
-  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:url" content="@yield('canonical', $linkHelper->canonical(request()->getPathInfo()))">
   <meta property="og:type" content="@yield('og_type', 'website')">
   <meta property="og:image" content="@yield('og_image', asset('/img/favicons/android-chrome-192x192.png'))">
   <meta property="og:locale" content="{{ config('ed.view_locale') }}">
