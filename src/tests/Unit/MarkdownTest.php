@@ -192,4 +192,29 @@ class MarkdownTest extends TestCase
         $actual = $parser->text($markdown);
         $this->assertEquals($expected, $actual);
     }
+
+    public function test_reference_to_a_word_with_brackets()
+    {
+        $actual = (new MarkdownParser)->line('[[mq:laqe[t]-]] “[unglossed]”');
+
+        $this->assertStringStartsWith('<a href="/w/', $actual);
+        $this->assertStringEndsWith('>laqe[t]-</a> “[unglossed]”', $actual);
+    }
+
+    public function test_reference_to_a_sound_change_is_plain_text()
+    {
+        $actual = (new MarkdownParser)->line('where [[eq|short *syllabic* [ḷ] became [il]]] (PE12/11), as in [[eq|lilt-]]');
+
+        $this->assertStringStartsWith('where short <em>syllabic</em> [ḷ] became [il] (PE12/11), as in <a href="/w/lilt-/eq"', $actual);
+    }
+
+    public function test_reference_to_a_sound_is_plain_text()
+    {
+        $this->assertEquals('the sound [ē] in', (new MarkdownParser)->line('the sound [[ad|[ē]]] in'));
+    }
+
+    public function test_unbalanced_reference_is_left_alone()
+    {
+        $this->assertEquals('[[q:aite[? kestallen]]', (new MarkdownParser)->line('[[q:aite[? kestallen]]'));
+    }
 }

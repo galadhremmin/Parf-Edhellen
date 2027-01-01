@@ -6,6 +6,7 @@ use App\Repositories\CrosswordRepository;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Mockery;
+use NumberFormatter;
 use Tests\TestCase;
 
 /**
@@ -118,7 +119,8 @@ class HomeControllerTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Fifteen years of dedication', false);
+        $years = (new NumberFormatter('en', NumberFormatter::SPELLOUT))->format(date('Y') - 2011);
+        $response->assertSee(ucfirst($years).' years of dedication', false);
         $response->assertDontSee('searches a day', false);
     }
 
