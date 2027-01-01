@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /api/
 Disallow: /admin/
 Disallow: /contribute/
+
+Sitemap: https://www.elfdict.com/sitemap.xml

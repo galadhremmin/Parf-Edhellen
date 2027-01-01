@@ -8,7 +8,11 @@
     <span class="visually-hidden">Neologism/unattested:</span>
     @endif
     <span itemprop="headline" class="{{ $lexicalEntry->is_rejected ? 'rejected' : '' }}">
+      @if ($linked ?? false)
+      <a href="{{ $link->lexicalEntry($lexicalEntry->id) }}">{{ $lexicalEntry->word }}</a>
+      @else
       {{ $lexicalEntry->word }}
+      @endif
     </span>
     @if (isset($lexicalEntry->label) && ! empty($lexicalEntry->label))
     <span class="gloss-word__neologism">

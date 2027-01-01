@@ -45,4 +45,9 @@ Route::get('/stop-notification/{token}', [AccountNotificationController::class, 
     ->name('notifications.cancellation');
 
 // Sitemap
+Route::get('sitemap.xml', [SitemapController::class, 'publicIndex'])
+    ->middleware('throttle:30,1')->name('sitemap');
+Route::get('sitemap-{context}-{page}.xml', [SitemapController::class, 'publicPage'])
+    ->where(['context' => 'pages|sentences|discuss|words|entries', 'page' => '[1-9][0-9]{0,3}'])
+    ->middleware('throttle:30,1')->name('sitemap.page');
 Route::get('sitemap/{context}', [SitemapController::class, 'index']);
