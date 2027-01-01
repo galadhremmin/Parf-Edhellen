@@ -398,4 +398,18 @@ class LexicalEntryRepositoryTest extends TestCase
         $this->assertCount(0, $rootRows[0]->precomputed_derivation_data->phonetic_developments);
         $this->assertCount(1, $rootRows[0]->precomputed_derivation_data->derivatives['children']);
     }
+
+    public function test_word_of_the_day_is_stable_within_a_day_and_certain()
+    {
+        config(['cache.default' => 'array']);
+        extract($this->createLexicalEntry(__FUNCTION__, 'testword'));
+        $this->getLexicalEntryRepository()->saveLexicalEntry($word, $sense, $lexicalEntry, $glosses, $keywords, $details);
+
+        $first = $this->getLexicalEntryRepository()->getLexicalEntryOfTheDay();
+        $second = $this->getLexicalEntryRepository()->getLexicalEntryOfTheDay();
+
+        $this->assertNotNull($first);
+        $this->assertEquals($first->id, $second->id);
+        $this->assertEquals(0, $first->is_uncertain);
+    }
 }

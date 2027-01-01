@@ -25,4 +25,11 @@ class AboutController extends Controller
     {
         return view('about.privacy');
     }
+
+    public function developers()
+    {
+        return view('about.developers', [
+            'languages' => Language::where('is_invented', 1)->whereNotNull('short_name')->orderBy('name')->get(),
+        ]);
+    }
 }

@@ -162,6 +162,12 @@ a Tolkien-fan.</p>
   </p>
 </div>
 <div class="about-section">
+  <a name="terms"></a>
+  <h2>Using the data</h2>
+  @include('about._terms')
+  <p>There is an <a href="{{ route('developers') }}">API</a> for looking up and searching for entries.</p>
+</div>
+<div class="about-section">
   <a name="authentication"></a>
   <h2>Privacy</h2>
   <p>We collect only information about you when you sign in, and even then, we only collect the very minimum we need to 

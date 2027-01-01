@@ -25,9 +25,12 @@ use App\Services\Flashcards\LexicalEntryCandidateProvider;
 use App\ThirdParty\Gemini\GeminiConceptFacade;
 use App\ThirdParty\Gemini\GeminiWordOfTheDayFacade;
 use App\ThirdParty\X\XApiClient;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -48,6 +51,17 @@ class AppServiceProvider extends ServiceProvider
         // Surface mass assignment of guarded attributes instead of dropping them silently.
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
+        // Limits for anything that returns whole entries. The daily allowance is shared by all such routes.
+        RateLimiter::for('entries', fn (Request $request) => [
+            Limit::perMinute(60)->by('minute:'.$request->route()->uri().':'.$request->ip()),
+            Limit::perDay(config('ed.entry_requests_per_day'))->by('day:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('entry-searches', fn (Request $request) => [
+            Limit::perMinute(30)->by('minute:'.$request->ip()),
+            Limit::perDay(config('ed.entry_searches_per_day'))->by('day:'.$request->ip()),
+        ]);
+
         // @markdown method injection
         Blade::directive('markdown', function (string $expression) {
             return "<?php echo(resolve(\App\Helpers\MarkdownParser::class)->text($expression)); ?>";
@@ -57,6 +71,9 @@ class AppServiceProvider extends ServiceProvider
         });
         Blade::directive('json', function (string $expression) {
             return '<?php echo(resolve(\App\Helpers\BladeHelper::class)->jsonSerialize('.$expression.')); ?>';
+        });
+        Blade::directive('jsonScript', function (string $expression) {
+            return '<?php echo(resolve(\App\Helpers\BladeHelper::class)->jsonSerializeForScript('.$expression.')); ?>';
         });
         Blade::directive('date', function ($expression) {
             return '<?php echo(resolve(\App\Helpers\BladeHelper::class)->createTimeTag('.$expression.')); ?>';

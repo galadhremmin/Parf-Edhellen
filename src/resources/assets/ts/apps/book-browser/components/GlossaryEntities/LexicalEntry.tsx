@@ -34,7 +34,7 @@ function LexicalEntry(props: IProps) {
         'lexical-entry--demoted': demoted,
     }, 'lexical-entry');
 
-    return <blockquote itemScope={true} itemType="http://schema.org/Article" id={id} className={className}>
+    return <blockquote id={id} className={className}>
         {warnings && <OldVersionAlert lexicalEntry={lexicalEntry} />}
         <LexicalEntryGroupLabel lexicalEntry={lexicalEntry} featured={featured} />
         <LexicalEntryTitle lexicalEntry={lexicalEntry} toolbar={toolbar} onPromoteFeatured={onPromoteFeatured} />

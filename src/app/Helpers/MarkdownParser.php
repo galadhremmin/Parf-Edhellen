@@ -91,47 +91,27 @@ class MarkdownParser extends \Parsedown
      */
     protected function inlineReference($Excerpt)
     {
-        $tagBegin = '[';
-        $tagEnd = ']';
-
-        $word = '';
-        $text = $Excerpt['text'];
-        $length = strlen($text);
-
-        // Examine the excerpt for reference tags. Regular expressions
-        // isn't necessary in this case, as a simple iterative examination will
-        // suffice, assuming that the Markdown parser has identified the correct
-        // start tag.
-        if ($length < 1) {
+        // The brackets within a reference are balanced: [[q:aite[?] kestallen]]
+        if (! preg_match('/^\[\[((?:[^\[\]]|(\[(?:[^\[\]]|(?2))*\]))+)\]\]/', $Excerpt['text'], $match)) {
             return;
         }
 
-        for ($i = 0; $i < $length; $i += 1) {
-            if ($i < 2 && $text[$i] !== $tagBegin) {
-                return; // erroneous
-            }
+        [$reference, $word] = $match;
 
-            if ($i >= 2) {
-
-                if ($text[$i] === $tagEnd) {
-                    if ($i + 1 < $length && $text[$i + 1] === $tagEnd) {
-                        break;
-                    }
-
-                    return; // erroneous
-                } else {
-                    $word .= $text[$i];
-                }
-            }
+        // Eldamo refers to sounds and sound changes the way it refers to words: [[ad|[ē]]] and
+        // [[eq|short syllabic [ḷ] became [il]]]. They have no page here, so leave only the text.
+        if (preg_match('/^[a-z]*\|(.*\[.*)$/s', $word, $rule) && preg_match('/\s|^\[[^\[\]]*\]$/', $rule[1])) {
+            return [
+                'extent' => strlen($reference),
+                'element' => [
+                    'handler' => [
+                        'function' => 'lineElements',
+                        'argument' => $rule[1],
+                        'destination' => 'elements',
+                    ],
+                ],
+            ];
         }
-
-        if (empty($word)) {
-            return;
-        }
-
-        // Calculate the extent of the change, which would be the word, including
-        // the start and end tags.
-        $wordLength = strlen($tagBegin.$tagBegin.$word.$tagEnd.$tagEnd);
 
         // Extract language, if present
         $pos = strpos($word, ':');
@@ -163,7 +143,7 @@ class MarkdownParser extends \Parsedown
         }
 
         return [
-            'extent' => $wordLength,
+            'extent' => strlen($reference),
             'element' => [
                 'name' => 'a',
                 'text' => $word,

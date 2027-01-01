@@ -12,6 +12,7 @@
             <li><a href="{{ route('about') }}">About the website</a></li>
             <li><a href="{{ route('about.cookies') }}">Cookie policy</a></li>
             <li><a href="{{ route('about.privacy') }}">Privacy policy</a></li>
+            <li><a href="{{ route('developers') }}">Developers</a></li>
           </ul>
         </nav>
       </section>

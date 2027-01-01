@@ -50,7 +50,6 @@ class BookAdapter
                 'word' => $word,
                 'sections' => [],
                 'single' => false,
-                'sense' => [],
                 'lead_with_unusual' => false,
             ];
         }
@@ -80,7 +79,6 @@ class BookAdapter
                 ],
                 'languages' => $allLanguages,
                 'single' => true,
-                'sense' => [$lexicalEntry->sense_id],
                 'lead_with_unusual' => false,
             ];
         }
@@ -107,8 +105,6 @@ class BookAdapter
 
         // Create a lexical entry to language map which will be used later to associate the lexical entries to their
         // languages. This is a necessary grouping operation due to the sort operation performed later on.
-        $sense = [];
-        $noOfSense = 0;
         foreach ($lexicalEntries as $lexicalEntry) {
             $adapted = $this->adaptLexicalEntry($lexicalEntry, $allLanguages, $inflections, $commentsById, $atomDate);
             if ($word !== null) {
@@ -117,29 +113,6 @@ class BookAdapter
 
             // adapt lexical entry for the view
             $entry2LanguageMap[$groupByLanguage ? $lexicalEntry->language_id : 0][] = $adapted;
-
-            // Compose an array of senses in an ascending order.
-            $senseId = $lexicalEntry->sense_id;
-            if ($noOfSense === 0 || $senseId > $sense[$noOfSense - 1]) {
-                $sense[] = $senseId;
-                $noOfSense += 1;
-
-            } elseif ($sense[$noOfSense - 1] !== $senseId) {
-                for ($i = 0; $i < $noOfSense; $i += 1) {
-                    // leave the loop and ignore the sense if it already exists
-                    if ($sense[$i] === $senseId) {
-                        break;
-                    }
-
-                    // if the current element is greater than the sense we would like to add to the collection,
-                    // insert the sense at the current location (thus pushing the subsequent one forward).
-                    if ($sense[$i] > $senseId) {
-                        array_splice($sense, $i, 0, $senseId);
-                        $noOfSense += 1;
-                        break;
-                    }
-                }
-            }
         }
 
         // Create a section array component for each language in the same order as the languages were retrieved from
@@ -236,7 +209,6 @@ class BookAdapter
                 'sections' => $sections,
                 'languages' => $allLanguages,
                 'single' => false,
-                'sense' => $sense,
                 'lead_with_unusual' => $leadWithUnusual,
             ];
 
@@ -250,7 +222,6 @@ class BookAdapter
             ]],
             'languages' => $allLanguages,
             'single' => false,
-            'sense' => $sense,
             'lead_with_unusual' => false,
         ];
     }
@@ -341,6 +312,9 @@ class BookAdapter
             $lexicalEntry->phonetic_developments = $precomputed->phonetic_developments ?? [];
             $lexicalEntry->derivatives = $precomputed->derivatives ?? ['children' => [], 'truncated' => false];
         }
+
+        // unpacked above, and of no use to the client
+        unset($lexicalEntry->precomputed_derivation_data, $lexicalEntry->sense_id);
 
         if (! empty($lexicalEntry->comments)) {
             $lexicalEntry->comments = $this->_markdownParser->parseMarkdownNoBlocks($lexicalEntry->comments);

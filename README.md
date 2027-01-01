@@ -146,14 +146,6 @@ app/
 
 ## Documentation
 
-### API Documentation
-Additional API documentation is available in the `src/docs/` directory:
-- `BOOK_API_CONTROLLER.md` - Book/lexical entry API endpoints
-- `LEXICAL_ENTRY_API_CONTROLLER.md` - Lexical entry operations
-- `DISCUSS_API_CONTROLLER.md` - Forum/discussion API
-- `EXPENSIVE_REQUESTS_MIDDLEWARE.md` - Performance monitoring
-- `QUEUE_JOB_STATISTICS.md` - Queue job tracking
-
 ### Audit Trail
 The audit trail consists of activities. Activities are specified as constants within the `App\Models\AuditTrail` class, and utilised throughout the application. The `App\Repositories\AuditTrailRepository` contains the necessary functionality for converting activities (which are integers) into human-readable strings.
 

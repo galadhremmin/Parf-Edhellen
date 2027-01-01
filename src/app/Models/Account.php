@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use DateInterval;
 use App\Models\Versioning\LexicalEntryVersion;
 use App\Security\RoleConstants;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -217,7 +218,7 @@ class Account extends Authenticatable implements Interfaces\IHasFriendlyName, Mu
     {
         $user = $this;
 
-        return Cache::remember('ed.rol.'.$user->id, 5 * 60 /* seconds */, function () use ($user) {
+        return Cache::remember('ed.rol.'.$user->id, DateInterval::createFromDateString('5 minutes'), function () use ($user) {
             return Role::forAccount($user)->pluck('name');
         });
     }

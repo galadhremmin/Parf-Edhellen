@@ -33,7 +33,7 @@ class TweetWordOfTheDayCommand extends Command
         IComposesWordOfTheDayTweet $tweetComposer,
         IPostsTweet $poster,
     ): int {
-        $entry = $lexicalEntryRepository->getRandomLexicalEntry();
+        $entry = $lexicalEntryRepository->getLexicalEntryOfTheDay();
 
         if ($entry === null) {
             $this->warn('No eligible lexical entry found.');

@@ -10,6 +10,8 @@ Route::get('/wg/{glossGroupId}-{glossGroupName?}/{externalId}', [BookController:
     ->where(['glossGroupId' => REGULAR_EXPRESSION_NUMERIC]);
 Route::get('/wt/{id}', [BookController::class, 'pageForGlossId'])
     ->where(['id' => REGULAR_EXPRESSION_NUMERIC])->name('gloss.ref');
+Route::get('/wt/{id}.md', [BookController::class, 'markdownForGlossId'])
+    ->where(['id' => REGULAR_EXPRESSION_NUMERIC])->middleware('throttle:entries')->name('gloss.ref.markdown');
 Route::get('/wt/{id}/latest', [BookController::class, 'redirectToLatest'])
     ->where(['id' => REGULAR_EXPRESSION_NUMERIC])->name('gloss.ref.latest');
 Route::get('/wt/{id}/versions', [BookController::class, 'versions'])

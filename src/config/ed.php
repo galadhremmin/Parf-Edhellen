@@ -39,6 +39,15 @@ return [
         'latin' => App\Helpers\SentenceBuilders\LatinSentenceBuilder::class,
     ],
 
+    // ISO 639-3 codes by the languages' short names. Tolkien's other languages have none.
+    'language_codes' => ['s' => 'sjn', 'q' => 'qya'],
+
+    // how many entries one IP address may fetch through the API a day; well above what reading takes, far
+    // below what copying the dictionary takes
+    'entry_requests_per_day' => env('ED_ENTRY_REQUESTS_PER_DAY', 2000),
+    // lower for searches in the public API, as each returns several entries
+    'entry_searches_per_day' => env('ED_ENTRY_SEARCHES_PER_DAY', 500),
+
     // Sitemap for unlocking sitemap view
     'sitemap_key' => env('ED_SITEMAP_KEY', ''),
 

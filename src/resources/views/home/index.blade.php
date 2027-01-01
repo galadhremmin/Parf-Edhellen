@@ -105,7 +105,7 @@
       <div class="home-today__aside">
         @if ($lexicalEntry)
         <article class="home-panel">
-          <p class="ed-label">Word of the hour</p>
+          <p class="ed-label">Word of the day</p>
           <p class="home-panel__word">{{ $lexicalEntry->word }}</p>
           <p class="home-panel__gloss">{{ $lexicalEntry->all_glosses }}</p>
           <p class="ed-cite">

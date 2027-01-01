@@ -23,20 +23,20 @@ const LexicalEntryFooter = (props: IProps) => {
         }
         {' '}
         {entry.lexicalEntryGroupId && <>
-            Group: <span itemProp="sourceOrganization">{entry.lexicalEntryGroupName}.</span>
+            Group: <span>{entry.lexicalEntryGroupName}.</span>
         </>}
         {' Published '}
-        <span itemProp="datePublished">
+        <span>
             <DateLabel dateTime={entry.createdAt} />
         </span>
         {(entry.updatedAt && entry.updatedAt !== entry.createdAt) && <>
             {' and modified '}
-            <span itemProp="dateModified">
+            <span>
                 <DateLabel dateTime={entry.updatedAt} />
             </span>
         </>}
         {' by '}
-        <a href={entry.accountUrl} itemProp="author" rel="author" title={`View profile for ${entry.accountName}.`}>
+        <a href={entry.accountUrl} rel="author" title={`View profile for ${entry.accountName}.`}>
             {entry.accountName}
         </a>.
     </footer>;

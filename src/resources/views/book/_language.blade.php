@@ -7,7 +7,11 @@
   </header>
   <section class="ed-glossary__language__words" id="language-box-{{ $language->id }}">
     @foreach ($lexicalEntries as $lexicalEntry)
-      @include('book._lexical-entry', [ 'lexicalEntry' => $lexicalEntry, 'language' => $language ])
+      @include('book._lexical-entry', [
+        'lexicalEntry' => $lexicalEntry,
+        'language' => $language,
+        'linked' => ! $single
+      ])
 
       @if ($single)
         <hr>

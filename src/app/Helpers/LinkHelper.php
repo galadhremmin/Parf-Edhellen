@@ -8,6 +8,14 @@ use App\Models\Sentence;
 
 class LinkHelper
 {
+    /**
+     * The public URL of a path, always on the host in `app.url` whichever host served the request.
+     */
+    public function canonical(string $path): string
+    {
+        return rtrim(rtrim(config('app.url'), '/').'/'.ltrim($path, '/'), '/');
+    }
+
     public function author(int $authorId, ?string $authorName = null)
     {
         $nickname = $authorName === null || empty($authorName)

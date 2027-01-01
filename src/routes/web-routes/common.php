@@ -12,6 +12,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/about/cookies', [AboutController::class, 'cookies'])->name('about.cookies');
 Route::get('/about/privacy', [AboutController::class, 'privacy'])->name('about.privacy');
+Route::get('/developers', [AboutController::class, 'developers'])->name('developers');
 Route::get('/author', [AuthorController::class, 'index'])->name('author.my-profile');
 Route::get('/author/{id}', [AuthorController::class, 'index'])
     ->where(['id' => REGULAR_EXPRESSION_NUMERIC])->name('author.profile-without-nickname');

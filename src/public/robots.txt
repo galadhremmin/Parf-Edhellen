@@ -1,4 +1,7 @@
 User-agent: *
+Allow: /api/v3/entries
 Disallow: /api/
 Disallow: /admin/
 Disallow: /contribute/
+
+Sitemap: https://www.elfdict.com/sitemap.xml

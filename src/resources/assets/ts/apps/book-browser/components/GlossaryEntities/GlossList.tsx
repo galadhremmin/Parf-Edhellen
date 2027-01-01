@@ -13,7 +13,7 @@ const GlossList = (props: IProps) => {
         {' '}
         {lexicalEntry.type && <span className="word-type">{lexicalEntry.type}.</span>}
         {' '}
-        <span itemProp="keywords">
+        <span>
             {lexicalEntry.allGlosses}
         </span>
     </p>;
