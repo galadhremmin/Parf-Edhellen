@@ -5,6 +5,7 @@
 use App\Http\Controllers\Api\v3\AccountApiController;
 use App\Http\Controllers\Api\v3\AccountFeedApiController;
 use App\Http\Controllers\Api\v3\BookApiController;
+use App\Http\Controllers\Api\v3\EntryApiController;
 use App\Http\Controllers\Api\v3\InflectionApiController;
 use App\Http\Controllers\Api\v3\LexicalEntryApiController;
 use App\Http\Controllers\Api\v3\PasskeyApiController;
@@ -19,23 +20,32 @@ Route::group([
     'prefix' => API_PATH,
 ], function () {
 
+    // Documented at /developers: keep public/openapi.json in step
+    Route::get('entries', [EntryApiController::class, 'index'])
+        ->middleware('throttle:entry-searches')
+        ->name('api.entries');
+    Route::get('entries/{id}', [EntryApiController::class, 'show'])
+        ->where(['id' => REGULAR_EXPRESSION_NUMERIC])
+        ->middleware('throttle:entries')
+        ->name('api.entries.show');
+
     Route::get('book/group', [BookApiController::class, 'getGroups'])
         ->name('api.book.groups');
     Route::get('book/languages', [BookApiController::class, 'getLanguages'])
         ->name('api.book.languages');
     Route::get('book/translate/{glossId}', [BookApiController::class, 'get'])
         ->where(['glossId' => REGULAR_EXPRESSION_NUMERIC])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:entries')
         ->name('api.book.gloss');
     Route::get('book/translate/version/{id}', [BookApiController::class, 'getFromVersion'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:entries')
         ->where(['id' => REGULAR_EXPRESSION_NUMERIC]);
     Route::post('book/entities/{groupId}/{entityId?}', [BookApiController::class, 'entities'])
         ->where([
             'groupId' => REGULAR_EXPRESSION_NUMERIC,
             'entityId' => REGULAR_EXPRESSION_NUMERIC,
         ])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:entries')
         ->name('api.book.entities');
     Route::post('book/find', [BookApiController::class, 'find'])
         ->middleware('throttle:60,1')
@@ -53,7 +63,8 @@ Route::group([
     Route::get('inflection/auto/{lexicalEntryId}', [InflectionApiController::class, 'getAutoInflections'])
         ->where(['lexicalEntryId' => REGULAR_EXPRESSION_NUMERIC]);
 
-    Route::get('lexical-entry/{id?}', [LexicalEntryApiController::class, 'get'])
+    Route::get('lexical-entry/{id}', [LexicalEntryApiController::class, 'get'])
+        ->middleware('throttle:entries')
         ->where(['id' => REGULAR_EXPRESSION_NUMERIC]);
     Route::post('lexical-entry/suggest', [LexicalEntryApiController::class, 'suggest']);
 

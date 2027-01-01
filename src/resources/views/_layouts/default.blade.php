@@ -53,6 +53,7 @@
   <link rel="preload" href="@assetpath(fonts/cormorant-garamond-latin.woff2)" as="font" type="font/woff2" crossorigin>
   <link href="@assetpath(/index.css)" rel="stylesheet">
   @yield('styles')
+  @yield('head')
   @if (!empty(config('ed.header_view')))
     @include(config('ed.header_view'))
   @endif

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Adapters\BookAdapter;
+use App\Adapters\LexicalEntrySummaryAdapter;
 use App\Events\EntityViewed;
-use App\Helpers\LinkHelper;
 use App\Http\Controllers\Abstracts\BookBaseController;
 use App\Http\Controllers\Traits\CanGetLanguage;
 use App\Models\LexicalEntryGroup;
@@ -15,6 +15,7 @@ use App\Repositories\LexicalEntryInflectionRepository;
 use App\Repositories\LexicalEntryRepository;
 use App\Repositories\SearchIndexRepository;
 use App\Repositories\ValueObjects\ExternalEntitySearchValue;
+use App\Repositories\ValueObjects\LexicalEntrySummary;
 use App\Repositories\ValueObjects\SpecificEntitiesSearchValue;
 use Illuminate\Http\Request;
 
@@ -22,16 +23,16 @@ class BookController extends BookBaseController
 {
     use CanGetLanguage;
 
-    private LinkHelper $_linkHelper;
+    private LexicalEntrySummaryAdapter $_summaryAdapter;
 
     public function __construct(DiscussRepository $discussRepository, LexicalEntryRepository $lexicalEntryRepository,
         LexicalEntryInflectionRepository $lexicalEntryInflectionRepository, SearchIndexRepository $searchIndexRepository,
-        BookAdapter $bookAdapter, LinkHelper $linkHelper)
+        BookAdapter $bookAdapter, LexicalEntrySummaryAdapter $summaryAdapter)
     {
         parent::__construct($discussRepository, $lexicalEntryRepository, $lexicalEntryInflectionRepository,
             $searchIndexRepository, $bookAdapter);
 
-        $this->_linkHelper = $linkHelper;
+        $this->_summaryAdapter = $summaryAdapter;
     }
 
     public function pageForWord(Request $request, string $word, ?string $language = null)
@@ -137,6 +138,25 @@ class BookController extends BookBaseController
     }
 
     /**
+     * The entry in brief, for agents.
+     */
+    public function markdownForGlossId(int $id)
+    {
+        $summary = $this->summarize($id);
+
+        return response($this->_summaryAdapter->toMarkdown($summary))
+            ->header('Content-Type', 'text/markdown; charset=utf-8')
+            ->header('Link', "<$summary->url>; rel=\"canonical\"");
+    }
+
+    private function summarize(int $id): LexicalEntrySummary
+    {
+        return $this->_summaryAdapter->adapt(
+            $this->_lexicalEntryRepository->getLexicalEntriesForSummary([$id])->firstOrFail()
+        );
+    }
+
+    /**
      * Renders the page for one specific entry. It wasn't searched for, so the payload has no word to
      * name the page by.
      */
@@ -144,7 +164,7 @@ class BookController extends BookBaseController
     {
         $section = $entities['entities']['sections'][0];
         $entry = $section['entities'][0];
-        $status = $entry->label ?? $entry->lexical_entry_group_label;
+        $summary = $this->summarize($entry->id);
 
         $heading = __('glossary.entry.title', [
             'word' => $entry->word,
@@ -157,10 +177,12 @@ class BookController extends BookBaseController
             'heading' => $heading,
             'description' => __('glossary.entry.description', [
                 'heading' => $heading,
-                'glosses' => $entry->all_glosses,
-                'status' => $status ? " ($status)" : '',
+                'glosses' => $summary->glosses,
+                'status' => $summary->status,
             ]),
-            'canonical' => $this->_linkHelper->canonical(route('gloss.ref', ['id' => $entry->id], false)),
+            'canonical' => $summary->url,
+            'markdownUrl' => $summary->url.'.md',
+            'jsonLd' => $this->_summaryAdapter->toJsonLd($summary, $entry),
         ]);
     }
 }

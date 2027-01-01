@@ -64,7 +64,6 @@ export interface IGlossaryResponse<T = ILexicalEntryEntity> {
     broader?: IRelatedConcept[];
     /** The kinds of what was searched for: oak and beech for "tree". Absent when it has none. */
     narrower?: IRelatedConcept[];
-    sense: number[];
     single?: boolean;
 }
 
@@ -122,7 +121,6 @@ export interface ILexicalEntryEntity {
     originalLexicalEntryId: number;
     phoneticDevelopments: IPhoneticDevelopmentEntity[][];
     rating: number;
-    senseId: number;
     source: string;
     tengwar: string;
     translations: {

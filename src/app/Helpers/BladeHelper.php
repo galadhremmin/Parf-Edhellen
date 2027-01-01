@@ -32,6 +32,14 @@ class BladeHelper
         return implode('', $html);
     }
 
+    /**
+     * JSON for the inside of a <script>, where entities aren't decoded. Use jsonSerialize() for attributes.
+     */
+    public function jsonSerializeForScript($data): string
+    {
+        return json_encode($data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
     public function jsonSerialize($data, $pretty = false)
     {
         $options = $pretty ? JSON_PRETTY_PRINT : 0;

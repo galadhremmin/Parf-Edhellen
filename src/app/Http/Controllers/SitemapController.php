@@ -164,7 +164,7 @@ class SitemapController extends Controller
 
     private function addPages(string &$xml)
     {
-        $routeNames = ['home', 'about', 'about.cookies', 'about.privacy', 'flashcard', 'sentence.public', 'discuss.index'];
+        $routeNames = ['home', 'about', 'about.cookies', 'about.privacy', 'developers', 'flashcard', 'sentence.public', 'discuss.index'];
 
         foreach ($routeNames as $routeName) {
             $xml .= '<url>'.

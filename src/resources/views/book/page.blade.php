@@ -5,6 +5,12 @@
 @isset($canonical)
 @section('canonical', $canonical)
 @endisset
+@isset($jsonLd)
+@section('head')
+  <link rel="alternate" type="text/markdown" href="{{ $markdownUrl }}">
+  <script type="application/ld+json">@jsonScript($jsonLd)</script>
+@endsection
+@endisset
 @section('og_type', 'article')
 
 @section('body')
@@ -15,6 +21,6 @@
 @include('book.'.$payload['group_intl_name'].'.index', $payload)
 </div>
 <script type="application/json" id="ed-preloaded-book">
-{!! json_encode($payload) !!}
+@jsonScript($payload)
 </script>
 @endsection

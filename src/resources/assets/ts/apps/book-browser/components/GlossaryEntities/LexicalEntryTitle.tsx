@@ -29,7 +29,7 @@ const LexicalEntryTitle = (props: IProps) => {
         {hasWarning && <span className="uncertain" title="Neologism/unattested">
             <TextIcon icon="asterisk" className="fs-5" />
         </span>}
-        <span itemProp="headline" className={className}>
+        <span className={className}>
             {lexicalEntry.isRoot
                 ? <RootForm form={lexicalEntry.word} languageId={lexicalEntry.languageId} />
                 : lexicalEntry.word}

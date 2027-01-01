@@ -79,7 +79,7 @@ describe('apps/book-browser/containers/GlossaryEntities', () => {
                 entries.length >= 2 && entries.some((e) => e.isLatest && ! e.isRejected && ! e.isOld));
             expect(featuredCards).toHaveLength(sectionsWithFeaturedEntry.length);
             const firstSectionTopEntry = sections[languages.common[0].id][0];
-            expect(featuredCards[0].querySelector('[itemprop="headline"]').textContent).toEqual(firstSectionTopEntry.word);
+            expect(featuredCards[0].querySelector('.gloss-word > span:not(.uncertain)').textContent).toEqual(firstSectionTopEntry.word);
 
             // Outdated (is_old) entries are demoted and grouped after current entries.
             const demotedCards = container.querySelectorAll('.ed-glossary__language__words--outdated .lexical-entry--demoted');

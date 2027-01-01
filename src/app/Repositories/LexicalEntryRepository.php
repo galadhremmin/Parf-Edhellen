@@ -249,6 +249,23 @@ class LexicalEntryRepository
     }
 
     /**
+     * Gets the active entries with what LexicalEntrySummaryAdapter needs. Only approved phrases are loaded.
+     *
+     * @return Collection<int, LexicalEntry>
+     */
+    public function getLexicalEntriesForSummary(array $ids): Collection
+    {
+        return LexicalEntry::active()
+            ->with([
+                'word', 'language', 'speech', 'glosses', 'lexical_entry_group',
+                'sentence_fragments.sentence' => fn ($query) => $query->approved(),
+                'sentence_fragments.sentence.language',
+            ])
+            ->whereIn('id', $ids)
+            ->get();
+    }
+
+    /**
      * Gets the latest version of the lexical entry specified by the ID.
      *
      * @return LexicalEntryVersion

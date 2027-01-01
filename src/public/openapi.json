@@ -1,0 +1,243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Parf Edhellen",
+    "version": "3",
+    "summary": "A dictionary of Tolkien's languages.",
+    "description": "Look up and search for dictionary entries. No key is needed. See https://www.elfdict.com/developers for limits and terms.",
+    "termsOfService": "https://www.elfdict.com/about#terms"
+  },
+  "servers": [
+    {
+      "url": "https://www.elfdict.com/api/v3"
+    }
+  ],
+  "paths": {
+    "/entries": {
+      "get": {
+        "operationId": "searchEntries",
+        "summary": "Search by an Elvish word or an English meaning",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "An Elvish or English word. * is a wildcard.",
+            "example": "headland"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Limits the search to one language: an ISO 639-3 code, or a short name listed at https://www.elfdict.com/developers.",
+            "example": "sjn"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best matches, at most 10. Empty if there are none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "entries"
+                  ],
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "$ref": "#/components/schemas/Entry"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A parameter is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See the Retry-After header."
+          }
+        }
+      }
+    },
+    "/entries/{id}": {
+      "get": {
+        "operationId": "getEntry",
+        "summary": "Get an entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 386642
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See the Retry-After header."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Entry": {
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "language",
+          "part_of_speech",
+          "meaning",
+          "status",
+          "source",
+          "updated_at",
+          "phrases",
+          "eldamo_url",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "word": {
+            "type": "string"
+          },
+          "language": {
+            "type": "object",
+            "required": [
+              "name",
+              "code",
+              "period"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "ISO 639-3. Only Sindarin (sjn) and Quenya (qya) have one."
+              },
+              "period": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "When Tolkien worked on this version of the language. Don't mix words from different languages or periods."
+              }
+            }
+          },
+          "part_of_speech": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "\"attested\" if Tolkien wrote the word down, \"unverified\" if that hasn't been established, or a label such as \"neologism/reconstruction\" for words made by others. May be followed by \"archaic\", \"uncertain\" or \"rejected\"."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "References to Tolkien's writings, and the dictionary the entry came from."
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "eldamo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The full entry. Cite this."
+          }
+        }
+      }
+    }
+  }
+}
