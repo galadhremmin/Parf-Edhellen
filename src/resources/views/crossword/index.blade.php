@@ -20,7 +20,7 @@
         <h3>
           {{ $gameLanguage->getFriendlyName() }}
           @if (! empty($gameLanguage->language->tengwar))
-          <span class="tengwar">{{ $gameLanguage->language->tengwar }}</span>
+          @include('_shared._transcribed', ['text' => $gameLanguage->language->tengwar, 'english' => $gameLanguage->getFriendlyName()])
           @endif
         </h3>
         @if ($gameLanguage->description)

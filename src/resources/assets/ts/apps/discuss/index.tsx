@@ -17,7 +17,6 @@ import registerApp from '../app';
 // instance -- a shared one lets the widgets overwrite each other's thread.
 const createStore = () => configureStore({
     reducer: rootReducer,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(thunk),
 });
 
 const Inject = (props: IProps) => {

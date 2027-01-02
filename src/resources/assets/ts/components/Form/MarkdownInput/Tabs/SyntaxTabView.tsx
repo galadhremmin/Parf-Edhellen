@@ -107,8 +107,7 @@ function SyntaxTabView() {
                 <tr>
                     <td><code>@sindarin:mae govannen!@</code></td>
                     <td>
-                        Transcribes <em>mae govannen</em> to <span className="tengwar">{'tlE xr^5{#5$Á'}</span>
-                        We use Glaemscribe for transcriptions. Supported modes are: {' '}
+                        Transcribes <em>mae govannen</em>. We use Glaemscribe for transcriptions. Supported modes are: {' '}
                         adunaic, blackspeech, quenya, sindarin-beleriand, sindarin, telerin, and westron.
                     </td>
                 </tr>

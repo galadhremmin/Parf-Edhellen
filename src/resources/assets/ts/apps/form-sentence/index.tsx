@@ -17,7 +17,6 @@ import type { ISentenceTranslationEntity } from '@root/connectors/backend/IBookA
 
 const store = configureStore({
     reducer: rootReducer,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(thunk),
  })
 
 const Inject = (props: IProps) => {

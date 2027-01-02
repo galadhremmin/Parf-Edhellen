@@ -41,7 +41,7 @@ export default function VerseLine(props: IProps) {
         data-line={line.n}>
         <div className="phrase-line__n" aria-hidden="true">{line.n}</div>
         <div className="phrase-line__body">
-            {display.tengwar && <p className="phrase-line__tengwar tengwar">
+            {display.tengwar && <p className="phrase-line__tengwar tengwar" aria-hidden="true">
                 {renderTokens(line.tengwar, true, 't')}
             </p>}
             {display.latin && <p className="phrase-line__latin">

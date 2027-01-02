@@ -6,7 +6,7 @@
   <div class="c p2 member-list-account">
     <a href="{{ $link->author($account->id, $account->nickname) }}">{{ $account->nickname }}</a>
     @if (! empty($account->tengwar))
-    <span class="tengwar">{{ $account->tengwar }}</span>
+    @include('_shared._transcribed', ['text' => $account->tengwar])
     @endif
     <p class="profile-summary">
       Joined @date($account->created_at)

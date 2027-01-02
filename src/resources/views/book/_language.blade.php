@@ -2,7 +2,7 @@
   <header>
     <h2>
     {{ $language->name }}
-    <span class="tengwar">{{ $language->tengwar }}</span>
+    @include('_shared._transcribed', ['text' => $language->tengwar])
     </h2>
   </header>
   <section class="ed-glossary__language__words" id="language-box-{{ $language->id }}">

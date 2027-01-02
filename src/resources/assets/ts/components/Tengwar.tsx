@@ -21,6 +21,16 @@ function Tengwar(props: IProps) {
 
     useEffect(() => {
         if (transcribe) {
+            if (! transcriber) {
+                console.warn(`Transcriber for ${mode} is missing, failing to transcribe "${text}".`);
+                return;
+            }
+
+            if (! mode) {
+                console.warn(`No mode set for transcription, failing to transcribe ${text}.`);
+                return;
+            }
+
             Promise.all([
                 transcriber.transcribe(text, mode),
                 transcriber.getModeName(mode),
@@ -28,13 +38,13 @@ function Tengwar(props: IProps) {
                 setTranscribedText(nextTranscribedText);
                 setModeName(nextModeName);
             }).catch((error) => {
-                globalEvents.fire(globalEvents.errorLogger, error);
+                globalEvents?.fire(globalEvents.errorLogger, error);
             });
         }
     }, [ text ]);
 
     const className = 'tengwar';
-    let tengwar = text;
+    let tengwar: string | null = text;
     let title = '';
 
     if (transcribe) {
@@ -45,7 +55,7 @@ function Tengwar(props: IProps) {
         return null;
     }
 
-    return <Component className={className} title={title}>{tengwar}</Component>;
+    return <Component className={className} title={title} aria-hidden="true">{tengwar}</Component>;
 }
 
 export default withPropInjection(Tengwar, {

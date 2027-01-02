@@ -3,7 +3,7 @@
 @section('title', 'About')
 @section('body')
 
-<h1>About <span class="tengwar" title="About Parf Edhellen">  </span></h1>
+<h1>About @include('_shared._transcribed', ['english' => 'About Parf Edhellen', 'text' => '  '])</h1>
 <p>Welcome to the <em>Parf Edhellen</em>, a collaborative dictionary dedicated to Tolkien’s amazing languages. The dictionary contains all Elvish languages, including Telerin and Quenya, with words imported from a variety of sources. The researchers of Tolkien’s languages have carefully compiled these words. Parf Edhellen means “Elvish Book” in Sindarin, the noble language of elves and men.</p>
 <p>
   Tolkien was an amazing linguist who devised beautiful languages for his legendarium, and his Elvish languages are some of the most fully-realized fictional languages ever created. They have their own grammar, vocabulary, and syntax, and are spoken by characters in his books.

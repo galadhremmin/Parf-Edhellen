@@ -23,7 +23,7 @@
 
   <p>
     @if ($lexicalEntry->tengwar != null)
-    &#32;<span class="tengwar">{{ $lexicalEntry->tengwar }}</span>
+    &#32;@include('_shared._transcribed', ['text' => $lexicalEntry->tengwar ])
     @endif
     @if ($lexicalEntry->type)
       <span class="word-type" rel="trans-type">{{ $lexicalEntry->type }}.</span>

@@ -8,7 +8,10 @@
 
   <header>
       @include('sentence._header')
-      <h2>{{ $language->name }} <span class="tengwar" aria-hidden="true">{{ $language->tengwar }}</span></h2>
+      <h2>
+        {{ $language->name }}
+        @include('_shared._transcribed', ['text' => $language->tengwar])
+      </h2>
   </header>
   <p>
     The texts beneath were composed by Tolkien at some point in his life. They have undergone and 

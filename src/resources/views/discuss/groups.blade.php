@@ -6,7 +6,7 @@
   
 {!! Breadcrumbs::render('discuss') !!}
 
-<h1>Discuss <span class="tengwar"></span></h1>
+<h1>Discuss @include('_shared._transcribed', ['text' => ''])</h1>
 
 @foreach ($groups->keys()->sort() as $group_category)
 <h2>{{ $group_category }}</h2>

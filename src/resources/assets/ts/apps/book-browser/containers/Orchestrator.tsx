@@ -21,7 +21,6 @@ import SearchResults from './SearchResults';
 
 const store = configureStore({
     reducer: rootReducer,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(thunk),
 })
 
 function Orchestrator({ globalEvents }: IProps) {

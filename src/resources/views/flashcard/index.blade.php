@@ -25,7 +25,7 @@
         <h3>
           {{ $flashcard->language->name }}
           @if (! empty($flashcard->language->tengwar))
-          <span class="tengwar">{{ $flashcard->language->tengwar }}</span>
+          @include('_shared._transcribed', ['text' => $flashcard->language->tengwar])
           @endif
         </h3>
         <p>

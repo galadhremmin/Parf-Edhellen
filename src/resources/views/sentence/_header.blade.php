@@ -1,1 +1,1 @@
-<h1 class="hidden-xs">Phrases <span class="tengwar" aria-hidden="true"></span></h1>
+<h1 class="hidden-xs">Phrases @include('_shared._transcribed', ['text' => ''])</h1>

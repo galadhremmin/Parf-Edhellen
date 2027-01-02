@@ -12,7 +12,7 @@
 @endphp
 
 <blockquote class="daily-sentence">
-  <p class="tengwar tengwar-lg{{ $isLongPhrase ? ' is-clamped' : '' }}">
+  <p class="tengwar tengwar-lg{{ $isLongPhrase ? ' is-clamped' : '' }}" aria-hidden="true">
     {{ $combiner->combine($sentence['sentence_fragments'], $sentence['sentence_transformations']['tengwar']) }}
   </p>
   <p class="daily-sentence__latin{{ $isLongPhrase ? ' is-clamped' : '' }}">
