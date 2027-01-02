@@ -60,6 +60,10 @@ jobs:
           extensions: curl, gd, intl, mbstring, mysql, xml, zip
           tools: composer
 
+      # bootstrap/cache is gitignored and absent from a fresh checkout, but composer's
+      # post-autoload-dump runs artisan package:discover, which requires it to exist.
+      - run: mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/views
+
       - run: composer install --no-interaction --no-progress
       - run: ./vendor/bin/phpstan analyse --memory-limit=2G --no-progress
 
