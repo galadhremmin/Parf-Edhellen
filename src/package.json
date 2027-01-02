@@ -53,7 +53,7 @@
     "jsdom": "^24.1.1",
     "jsdom-global": "^3.0.2",
     "mini-css-extract-plugin": "^2.9.0",
-    "npm-check-updates": "^17.0.2",
+    "npm-check-updates": "^23.1.0",
     "react-test-renderer": "^18.3.1",
     "sass": "^1.83.3",
     "sass-loader": "^16.0.0",
